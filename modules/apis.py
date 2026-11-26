@@ -2030,14 +2030,29 @@ class ImgGenClient_Comfy(ImgGenClient):
             return
         payload = {'unload_models': unload_models, 'free_memory': free_memory}
         await self.request(endpoint='/free', method='POST', json=payload)
-    
-    async def resolve_image_data(self, item:dict) -> bytes:
+
+    async def _resolve_file_data(self, item: dict) -> bytes:
+        view_params = {
+            key: item[key]
+            for key in ('filename', 'subfolder', 'type')
+            if key in item
+        }
+
+        if 'filename' not in view_params:
+            raise ValueError(
+                f"Invalid ComfyUI file descriptor: missing 'filename'. "
+                f"Received: {item}"
+            )
+
         if self.get_view:
-            return await self.get_view.call(input_data=item)
-        else:
-            response:APIResponse = await self.request(endpoint=f'/view', params=item, method='GET', response_type='bytes')
-            return response.body
-    
+            return await self.get_view.call(input_data=view_params)
+
+        response:APIResponse = await self.request(endpoint=f'/view', params=view_params, method='GET', response_type='bytes')
+        return response.body
+
+    async def resolve_image_data(self, item: dict) -> bytes:
+        return await self._resolve_file_data(item)
+
     async def unpack_image_results(self, results: list[dict]) -> list[dict]:
         prompt_id = results[0]["prompt_id"]
         return await self._fetch_prompt_results(prompt_id)
@@ -2469,7 +2484,7 @@ class ImgGenClient_Comfy(ImgGenClient):
                     continue
 
                 try:
-                    file_data = await self.resolve_image_data(value)
+                    file_data = await self._resolve_file_data(value)
 
                 except Exception as e:
                     log.error(
