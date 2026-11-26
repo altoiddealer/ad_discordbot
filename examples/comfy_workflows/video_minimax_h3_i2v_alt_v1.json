@@ -8,6 +8,7 @@
     "last_frame": "example.png",
     "diffusion_model": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
     "clip": "qwen3vl_32b_minimax_h3_int4_convrot.safetensors",
+    "video_vae": "minimax_h3_video_vae_int8_convrot.safetensors",
     "clip_llm": "gemma4_e4b_it_int8_convrot.safetensors",
     "aspect_ratio_t2v": "16:9 (Widescreen)",
     "aspect_ratio_i2v": "Source (Keep Aspect Ratio)",
@@ -37,7 +38,7 @@
   },
   "121": {
     "inputs": {
-      "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+      "vae_name": "{video_vae}"
     },
     "class_type": "VAELoader",
     "_meta": {
@@ -274,6 +275,7 @@
       "generic_correction_limiter": "hard_clip",
       "generic_correction_limit": 0.4,
       "generic_correction_attenuation": "no_attenuation",
+      "sa_pece_forecast_policy": "balanced",
       "model": [
         "1981:1979",
         0
@@ -281,7 +283,9 @@
     },
     "class_type": "SpectrumApplyMiniMaxH3",
     "_meta": {
-      "title": "Spectrum Apply MiniMax H3"
+      "title": "Spectrum Apply MiniMax H3",
+      "cnr_id": "comfyui-spectrum-minimax-h3",
+      "ver": "7df883bb2361b7884ad789e97effd1dc37c8963a"
     }
   },
   "1981:1979": {
@@ -1053,6 +1057,9 @@
     "inputs": {
       "fps": 24,
       "bit_depth": 8,
+      "color_space": "sRGB",
+      "chroma_subsampling": "auto",
+      "codec": "none",
       "images": [
         "1853:1851",
         0
