@@ -234,7 +234,7 @@ class Config(BaseFileMemory):
         fix_dict(config_dict, config_template, 'config.yaml')
 
     def _sanitize_paths(self):
-        raw_paths = self.allowed_paths + [shared_path.output_dir]
+        raw_paths = self.allowed_paths + [shared_path.dir_root]
         if is_tgwui_integrated:
             raw_paths.append(shared_path.dir_tgwui)
         paths = [Path(p) for p in raw_paths]
