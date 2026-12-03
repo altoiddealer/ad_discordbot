@@ -20,6 +20,7 @@ import modules.utils_processing as processing
 from discord.ui import View, Button
 import discord
 from modules.utils_discord import Embeds, get_user_ctx_inter
+from collections import deque
 
 from modules.logs import import_track, get_logger; import_track(__file__, fp=True); log = get_logger(__name__)  # noqa: E702
 logging = log
@@ -1128,7 +1129,7 @@ class APIClient:
         last_successful_yield = time.monotonic()
         yield_count = 0
         last_yield_time = 0.0
-        buffered_result = None
+        buffered_results = deque()
 
         if timeout is None and getattr(self, 'post_cancel', None) is None:
             log.info(
@@ -1153,8 +1154,9 @@ class APIClient:
 
             # Stop polling after duration.
             if duration > 0 and elapsed >= duration:
-                if buffered_result is not None:
-                    yield buffered_result
+
+                while buffered_results:
+                    yield buffered_results.popleft()
 
                 log.info(
                     f"[{self.name}] WebSocket polling stopped after "
@@ -1168,8 +1170,9 @@ class APIClient:
                 and timeout > 0
                 and time_since_last_yield >= timeout
             ):
-                if buffered_result is not None:
-                    yield buffered_result
+
+                while buffered_results:
+                    yield buffered_results.popleft()
 
                 log.info(
                     f"[{self.name}] WebSocket polling stopped after "
@@ -1205,17 +1208,15 @@ class APIClient:
                     )
 
                 if receive_task not in done:
-                    # Receive timeout. If we have a buffered response and
-                    # enough time has elapsed, yield it now.
+
                     if (
-                        buffered_result is not None
+                        buffered_results
                         and (
                             interval == 0.0
                             or (time.monotonic() - last_yield_time) >= interval
                         )
                     ):
-                        result = buffered_result
-                        buffered_result = None
+                        result = buffered_results.popleft()
 
                         now = time.monotonic()
                         yield result
@@ -1266,23 +1267,28 @@ class APIClient:
 
                 now = time.monotonic()
 
-                if interval > 0 and (now - last_yield_time) < interval:
-                    buffered_result = payload
-                    continue
+                # Always queue the incoming response.
+                buffered_results.append(payload)
 
-                yield payload
+                # Yield the oldest queued response when the interval permits.
+                if (
+                    interval == 0.0
+                    or (now - last_yield_time) >= interval
+                ):
+                    result = buffered_results.popleft()
 
-                yield_count += 1
-                last_successful_yield = now
-                last_yield_time = now
-                buffered_result = None
+                    yield result
 
-                if num_yields > 0 and yield_count >= num_yields:
-                    log.info(
-                        f"[{self.name}] WebSocket polling stopped after "
-                        f"num_yields {num_yields}"
-                    )
-                    break
+                    yield_count += 1
+                    last_successful_yield = now
+                    last_yield_time = now
+
+                    if num_yields > 0 and yield_count >= num_yields:
+                        log.info(
+                            f"[{self.name}] WebSocket polling stopped "
+                            f"after num_yields {num_yields}"
+                        )
+                        break
 
             except APIRequestCancelled:
                 raise
