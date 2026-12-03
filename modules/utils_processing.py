@@ -61,7 +61,7 @@ async def save_any_file(data: Any,
     # 1. Setup file path & naming
     from modules.utils_shared import shared_path
 
-    timestamp = datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
+    timestamp = datetime.now().strftime('%Y-%m-%d_%H-%M-%S-%f')
     file_name = file_name or timestamp
     if file_name != timestamp and use_timestamp == True:
         file_name = f'{file_name}_{timestamp}'
