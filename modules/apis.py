@@ -20,7 +20,6 @@ import modules.utils_processing as processing
 from discord.ui import View, Button
 import discord
 from modules.utils_discord import Embeds, get_user_ctx_inter
-from collections import deque
 
 from modules.logs import import_track, get_logger; import_track(__file__, fp=True); log = get_logger(__name__)  # noqa: E702
 logging = log
@@ -1088,56 +1087,45 @@ class APIClient:
         response_filter: Optional[dict] = None,
     ) -> AsyncGenerator[dict, None]:
         """
-        Stream accepted WebSocket messages.
+        Stream accepted WebSocket messages immediately.
 
         This method is responsible only for:
             1. Receiving WebSocket messages.
             2. Applying the first-pass response_filter.
             3. Enforcing polling limits.
-            4. Yielding the accepted raw response.
+            4. Yielding every accepted raw response immediately.
 
         Response extraction, progress analysis, output collection, and
         completion handling are performed by higher-level consumers.
 
         :param interval:
-            Minimum time in seconds between yielded responses.
+            Deprecated. Retained for backwards compatibility.
+            WebSocket responses are no longer throttled.
 
         :param duration:
             Maximum time in seconds before polling stops.
             -1 means no duration limit.
 
         :param num_yields:
-            Maximum number of responses to yield.
+            Maximum number of accepted responses to yield.
             -1 means no limit.
 
         :param timeout:
-            Maximum time in seconds without a yielded response before
-            polling stops.
+            Maximum time in seconds without an accepted response.
+            -1 or None means use the default timeout behavior.
 
         :param response_filter:
             First-pass filter for WebSocket messages.
-
-            Supported keys:
-                type:
-                    A string or list of accepted WebSocket message types.
-
-                data:
-                    A dict of required key/value pairs in the response's
-                    data field.
         """
         start_time = time.monotonic()
-        last_successful_yield = time.monotonic()
+        last_received_time = start_time
         yield_count = 0
-        last_yield_time = 0.0
-        buffered_results = deque()
 
-        if timeout is None and getattr(self, 'post_cancel', None) is None:
+        if timeout is None and getattr(self, "post_cancel", None) is None:
             log.info(
                 f"[{self.name}] Defaulting progress tracking timeout to 60 seconds."
             )
             timeout = 60
-
-        MIN_RECEIVE_TIMEOUT = 1.0
 
         response_filter = response_filter or {}
 
@@ -1149,31 +1137,21 @@ class APIClient:
 
         while True:
             now = time.monotonic()
-            elapsed = now - start_time
-            time_since_last_yield = now - last_successful_yield
 
-            # Stop polling after duration.
-            if duration > 0 and elapsed >= duration:
-
-                while buffered_results:
-                    yield buffered_results.popleft()
-
+            # DURATION LIMIT
+            if duration > 0 and now - start_time >= duration:
                 log.info(
                     f"[{self.name}] WebSocket polling stopped after "
                     f"duration {duration}s"
                 )
                 break
 
-            # Stop polling after inactivity timeout.
+            # INACTIVITY LIMIT
             if (
                 timeout is not None
                 and timeout > 0
-                and time_since_last_yield >= timeout
+                and now - last_received_time >= timeout
             ):
-
-                while buffered_results:
-                    yield buffered_results.popleft()
-
                 log.info(
                     f"[{self.name}] WebSocket polling stopped after "
                     f"inactivity timeout {timeout}s"
@@ -1184,57 +1162,65 @@ class APIClient:
                 if not self.ws or self.ws.closed:
                     await self.connect_websocket()
 
+                # Calculate the next receive timeout based on the remaining
+                # duration and inactivity limits.
+                wait_timeout = 1.0
+
+                if duration > 0:
+                    remaining_duration = duration - (now - start_time)
+                    wait_timeout = min(wait_timeout, remaining_duration)
+
+                if timeout is not None and timeout > 0:
+                    remaining_timeout = timeout - (now - last_received_time)
+                    wait_timeout = min(wait_timeout, remaining_timeout)
+
+                wait_timeout = max(0.01, wait_timeout)
+
                 receive_task = asyncio.create_task(self.ws.receive())
                 cancel_task = asyncio.create_task(self.cancel_event.wait())
 
-                done, pending = await asyncio.wait(
-                    [receive_task, cancel_task],
-                    timeout=(
-                        interval
-                        if interval >= MIN_RECEIVE_TIMEOUT
-                        else timeout
-                    ),
-                    return_when=asyncio.FIRST_COMPLETED,
-                )
-
-                # Always clean up pending tasks.
-                for task in pending:
-                    task.cancel()
-
-                if cancel_task in done:
-                    raise APIRequestCancelled(
-                        f"[{self.name}] Generation was cancelled by user.",
-                        cancel_event=self.cancel_event,
+                try:
+                    done, pending = await asyncio.wait(
+                        [receive_task, cancel_task],
+                        timeout=wait_timeout,
+                        return_when=asyncio.FIRST_COMPLETED,
                     )
 
-                if receive_task not in done:
-
-                    if (
-                        buffered_results
-                        and (
-                            interval == 0.0
-                            or (time.monotonic() - last_yield_time) >= interval
+                    if cancel_task in done and cancel_task.result():
+                        raise APIRequestCancelled(
+                            f"[{self.name}] Generation was cancelled by user.",
+                            cancel_event=self.cancel_event,
                         )
-                    ):
-                        result = buffered_results.popleft()
 
-                        now = time.monotonic()
-                        yield result
+                    if receive_task not in done:
+                        continue
 
-                        yield_count += 1
-                        last_successful_yield = now
-                        last_yield_time = now
+                    msg = receive_task.result()
 
-                        if num_yields > 0 and yield_count >= num_yields:
-                            log.info(
-                                f"[{self.name}] WebSocket polling stopped "
-                                f"after num_yields {num_yields}"
-                            )
-                            break
+                finally:
+                    # Prevent abandoned receive/cancellation tasks.
+                    for task in (receive_task, cancel_task):
+                        if not task.done():
+                            task.cancel()
 
-                    continue
+                    await asyncio.gather(
+                        receive_task,
+                        cancel_task,
+                        return_exceptions=True,
+                    )
 
-                msg = receive_task.result()
+                # Handle WebSocket control/connection messages.
+                if msg.type == aiohttp.WSMsgType.CLOSED:
+                    log.info(f"[{self.name}] WebSocket connection closed.")
+                    break
+
+                if msg.type == aiohttp.WSMsgType.CLOSING:
+                    break
+
+                if msg.type == aiohttp.WSMsgType.ERROR:
+                    raise self.ws.exception() or ConnectionError(
+                        f"[{self.name}] WebSocket encountered an error."
+                    )
 
                 if msg.type != aiohttp.WSMsgType.TEXT:
                     continue
@@ -1247,10 +1233,10 @@ class APIClient:
                     )
                     continue
 
-                # ---------------------------------------------------------
-                # FIRST-PASS RESPONSE FILTER
-                # ---------------------------------------------------------
+                if not isinstance(payload, dict):
+                    continue
 
+                # FIRST-PASS RESPONSE FILTER
                 msg_type = payload.get("type")
                 data = payload.get("data", {})
 
@@ -1258,37 +1244,30 @@ class APIClient:
                     continue
 
                 if data_filter:
-                    if any(data.get(key) != value for key, value in data_filter.items()):
+                    if not isinstance(data, dict):
                         continue
 
-                # ---------------------------------------------------------
-                # Accepted raw response
-                # ---------------------------------------------------------
+                    if any(
+                        data.get(key) != value
+                        for key, value in data_filter.items()
+                    ):
+                        continue
 
+                # ACCEPTED RESPONSE
                 now = time.monotonic()
+                last_received_time = now
 
-                # Always queue the incoming response.
-                buffered_results.append(payload)
+                # Yield immediately. No buffering or interval throttling.
+                yield payload
 
-                # Yield the oldest queued response when the interval permits.
-                if (
-                    interval == 0.0
-                    or (now - last_yield_time) >= interval
-                ):
-                    result = buffered_results.popleft()
+                yield_count += 1
 
-                    yield result
-
-                    yield_count += 1
-                    last_successful_yield = now
-                    last_yield_time = now
-
-                    if num_yields > 0 and yield_count >= num_yields:
-                        log.info(
-                            f"[{self.name}] WebSocket polling stopped "
-                            f"after num_yields {num_yields}"
-                        )
-                        break
+                if num_yields > 0 and yield_count >= num_yields:
+                    log.info(
+                        f"[{self.name}] WebSocket polling stopped "
+                        f"after num_yields {num_yields}"
+                    )
+                    break
 
             except APIRequestCancelled:
                 raise
@@ -1316,6 +1295,7 @@ class APIClient:
             await self.cancel_callback()
             self.stop()
 
+
     async def track_progress(
         self,
         endpoint: Optional["Endpoint"] = None,
@@ -1338,15 +1318,20 @@ class APIClient:
         completion_condition: Callable[[dict], bool] | None = None,
         post_cancel_on_completion: bool = False,
 
+        discord_update_interval: float = 1.0,
+
         **kwargs,
     ) -> list[dict]:
         """
         Poll an endpoint while displaying progress in Discord.
 
-        Polling responses are first passed through the generic response filter.
-        Accepted raw responses are then analyzed for progress, ETA, and completion.
+        All accepted responses are processed immediately.
 
-        The returned list contains the raw accepted responses.
+        Discord progress updates are handled independently and throttled
+        using discord_update_interval. Only the latest progress state is
+        displayed; obsolete intermediate states are discarded.
+
+        The returned list contains all accepted raw responses.
         """
         embeds = task.embeds if task else Embeds(ictx)
         ictx = task.ictx if task else ictx
@@ -1356,7 +1341,10 @@ class APIClient:
             endpoint = getattr(self, "get_progress", None)
 
             if not endpoint:
-                log.warning(f'[{self.name}] "track_progress" has no configured endpoint. Defaulting to websocket polling.')
+                log.warning(
+                    f'[{self.name}] "track_progress" has no configured '
+                    f'endpoint. Defaulting to websocket polling.'
+                )
                 use_ws = True
 
         cancel_ep = getattr(self, "post_cancel", None)
@@ -1369,19 +1357,111 @@ class APIClient:
             self.cancel_event.set()
 
         STALL_THRESHOLD = 5.0
-        last_progress = 0.0
-        stall_time = 0.0
+
+        last_progress = None
+        last_progress_change = time.monotonic()
 
         updates = []
 
-        # Prevent multiple progress tasks on same endpoint from running
-        # in tandem.
+        # Prevent multiple progress tasks on same endpoint from running in tandem.
         while self.fetching_progress:
             await asyncio.sleep(1.0)
 
         self.fetching_progress = True
 
         embed_msg = None
+        terminal_progress = None
+
+        # Shared state between response processor and Discord updater.
+        latest_progress = None
+        last_displayed_progress = None
+
+        progress_event = asyncio.Event()
+        stop_event = asyncio.Event()
+
+        discord_update_interval = max(0.0, discord_update_interval)
+
+        def build_progress_display(state):
+            progress = state["progress"]
+            eta = state["eta"]
+            comment = state["comment"]
+
+            title = (
+                f"[{self.name}] {message}: "
+                f"{progress * 100:.0f}%{comment}"
+            )
+
+            eta_message = ""
+
+            if isinstance(eta, (float, int)):
+                eta_message = (
+                    f"\n**ETA**: {round(eta, 2)} seconds"
+                )
+
+            description = (
+                f"{discord_progress_bar(progress)}"
+                f"{eta_message}"
+            )
+
+            return title, description
+
+        async def update_discord_progress(state):
+            title, description = build_progress_display(state)
+
+            await embeds.edit(
+                "img_gen",
+                title,
+                description,
+            )
+
+        async def discord_update_loop():
+            """
+            Independently render the latest progress snapshot.
+
+            Incoming progress events overwrite the shared snapshot.
+            No historical progress queue is maintained.
+            """
+            nonlocal last_displayed_progress
+
+            last_update_time = 0.0
+
+            while not stop_event.is_set():
+                await progress_event.wait()
+                progress_event.clear()
+
+                if stop_event.is_set():
+                    break
+
+                # Enforce minimum time between Discord edits.
+                elapsed = time.monotonic() - last_update_time
+                remaining = discord_update_interval - elapsed
+
+                if remaining > 0:
+                    try:
+                        await asyncio.wait_for(
+                            stop_event.wait(),
+                            timeout=remaining,
+                        )
+                    except asyncio.TimeoutError:
+                        pass
+
+                if stop_event.is_set():
+                    break
+
+                state = latest_progress
+
+                if state is None:
+                    continue
+
+                if state == last_displayed_progress:
+                    continue
+
+                await update_discord_progress(state)
+
+                last_displayed_progress = state.copy()
+                last_update_time = time.monotonic()
+
+        discord_task = None
 
         try:
             terminal_progress = TerminalProgress()
@@ -1406,10 +1486,12 @@ class APIClient:
 
                 await embed_msg.edit(view=view)
 
-            # -------------------------------------------------------------
-            # GENERIC POLLER
-            # -------------------------------------------------------------
+            # Start independent Discord updater.
+            discord_task = asyncio.create_task(
+                discord_update_loop()
+            )
 
+            # GENERIC POLLER
             if use_ws:
                 poller = self.poll_ws(
                     interval=interval,
@@ -1426,10 +1508,7 @@ class APIClient:
                     **kwargs,
                 )
 
-            # -------------------------------------------------------------
             # RESPONSE PROCESSING
-            # -------------------------------------------------------------
-
             async for response in poller:
 
                 try:
@@ -1439,12 +1518,11 @@ class APIClient:
                             cancel_event=self.cancel_event,
                         )
 
-                    # Preserve the raw response.
+                    # Preserve every accepted raw response.
                     updates.append(response)
 
-                    # -----------------------------------------------------
                     # PROGRESS ANALYSIS
-                    # -----------------------------------------------------
+                    progress_available = True
 
                     try:
                         raw_progress = extract_key(
@@ -1452,50 +1530,86 @@ class APIClient:
                             progress_key,
                         )
                     except Exception:
-                        raw_progress = 0.0
+                        progress_available = False
+                        raw_progress = None
 
-                    try:
-                        raw_max = (
-                            extract_key(response, max_key)
-                            if max_key
-                            else 1.0
-                        )
-                    except Exception:
-                        raw_max = 1.0
-
-                    try:
-                        progress = float(raw_progress)
-                        max_value = float(raw_max)
-
-                        if max_value == 0:
-                            progress = 0.0
-                        else:
-                            progress /= max_value
-
-                    except (TypeError, ValueError, ZeroDivisionError):
-                        progress = 0.0
-
-                    progress = max(
-                        0.0,
-                        min(progress, 1.0),
-                    )
-
-                    # ETA.
+                    progress = None
                     eta = None
 
-                    if eta_key:
+                    if progress_available:
                         try:
-                            eta = extract_key(
-                                response,
-                                eta_key,
+                            raw_max = (
+                                extract_key(response, max_key)
+                                if max_key
+                                else 1.0
                             )
                         except Exception:
-                            eta = None
+                            raw_max = 1.0
 
-                    # -----------------------------------------------------
+                        try:
+                            progress = float(raw_progress)
+                            max_value = float(raw_max)
+
+                            if max_value == 0:
+                                progress = 0.0
+                            else:
+                                progress /= max_value
+
+                        except (TypeError, ValueError, ZeroDivisionError):
+                            progress_available = False
+
+                        if progress_available:
+                            progress = max(
+                                0.0,
+                                min(progress, 1.0),
+                            )
+
+                            # ETA
+                            if eta_key:
+                                try:
+                                    eta = extract_key(
+                                        response,
+                                        eta_key,
+                                    )
+                                except Exception:
+                                    eta = None
+
+                            # STALL ANALYSIS
+                            now = time.monotonic()
+
+                            if progress != last_progress:
+                                last_progress_change = now
+
+                            stall_time = now - last_progress_change
+
+                            comment = (
+                                " (Stalled)"
+                                if stall_time >= STALL_THRESHOLD
+                                else ""
+                            )
+
+                            # Update terminal progress immediately.
+                            if progress > 0.01:
+                                terminal_progress.update(
+                                    progress=progress,
+                                    message=message,
+                                    eta=eta,
+                                    comment=comment,
+                                )
+
+                                # Update latest snapshot.
+                                latest_progress = {
+                                    "progress": progress,
+                                    "eta": eta,
+                                    "comment": comment,
+                                }
+
+                                # Notify Discord updater.
+                                progress_event.set()
+
+                            last_progress = progress
+
                     # COMPLETION ANALYSIS
-                    # -----------------------------------------------------
-
                     completed = False
 
                     if completion_condition:
@@ -1503,67 +1617,18 @@ class APIClient:
                             response,
                             completion_condition,
                         )
-                    elif progress >= 1.0:
+
+                    elif progress_available and progress >= 1.0:
                         completed = True
 
-                    # -----------------------------------------------------
-                    # STALL ANALYSIS
-                    # -----------------------------------------------------
-
-                    if progress == last_progress:
-                        stall_time += interval
-                    else:
-                        stall_time = 0.0
-
-                    # -----------------------------------------------------
-                    # DISCORD PROGRESS UPDATE
-                    # -----------------------------------------------------
-
-                    if progress > 0.01:
-                        comment = (
-                            " (Stalled)"
-                            if stall_time >= STALL_THRESHOLD
-                            else ""
-                        )
-
-                        title = (
-                            f"[{self.name}] {message}: "
-                            f"{progress * 100:.0f}%{comment}"
-                        )
-
-                        eta_message = ""
-
-                        if isinstance(eta, (float, int)):
-                            eta_message = (
-                                f"\n**ETA**: "
-                                f"{round(eta, 2)} seconds"
-                            )
-
-                        description = (
-                            f"{discord_progress_bar(progress)}"
-                            f"{eta_message}"
-                        )
-
-                        await embeds.edit(
-                            "img_gen",
-                            title,
-                            description,
-                        )
-
-                        terminal_progress.update(
-                            progress=progress,
-                            message=message,
-                            eta=eta,
-                            comment=comment,
-                        )
-
-                    last_progress = progress
-
+                    # COMPLETION HANDLING
                     if completed:
                         if post_cancel_on_completion:
                             await self.post_cancel_on_completion(response)
 
-                        log.info(f"[{self.name}] Progress polling completed.")
+                        log.info(
+                            f"[{self.name}] Progress polling completed."
+                        )
                         break
 
                 except APIRequestCancelled:
@@ -1578,7 +1643,33 @@ class APIClient:
                     break
 
         finally:
-            terminal_progress.finish()
+            # Stop and await the independent Discord updater.
+            stop_event.set()
+            progress_event.set()
+
+            if discord_task:
+                await asyncio.gather(
+                    discord_task,
+                    return_exceptions=True,
+                )
+
+            # FINAL PROGRESS FLUSH
+            # Ensure the final snapshot is displayed even if the updater
+            # was stopped while waiting for its next permitted update.
+            if latest_progress is not None:
+                if latest_progress != last_displayed_progress:
+                    try:
+                        await update_discord_progress(latest_progress)
+                        last_displayed_progress = latest_progress.copy()
+
+                    except Exception as e:
+                        log.warning(
+                            f"[{self.name}] Final Discord progress update failed: {e}"
+                        )
+
+            if terminal_progress:
+                terminal_progress.finish()
+
             self.fetching_progress = False
 
             if self.cancel_event.is_set():
@@ -3009,6 +3100,7 @@ class Endpoint:
 
         return results_list
 
+
     async def poll(
         self,
         interval: float = 1.0,
@@ -3020,7 +3112,7 @@ class Endpoint:
         """
         Poll an API endpoint repeatedly and yield accepted raw responses.
 
-        Response extraction, output collection, progress analysis, and
+        Response extraction, progress analysis, output collection, and
         completion handling are performed by higher-level consumers.
 
         :param interval:
@@ -3028,7 +3120,7 @@ class Endpoint:
 
         :param duration:
             Maximum polling duration in seconds.
-            -1 means no limit.
+            -1 means no duration limit.
 
         :param num_yields:
             Maximum number of accepted responses to yield.
@@ -3036,8 +3128,7 @@ class Endpoint:
 
         :param response_filter:
             Optional callable receiving the raw response and returning
-            True when the response should be passed to subsequent
-            processing.
+            True when the response should be passed to subsequent processing.
         """
         yield_count = 0
         start_time = time.monotonic()
@@ -3069,10 +3160,7 @@ class Endpoint:
                 raise
 
             if response_data:
-                # ---------------------------------------------------------
                 # FIRST-PASS RESPONSE FILTER
-                # ---------------------------------------------------------
-
                 if (
                     response_filter is None
                     or response_filter(response_data)
@@ -3089,10 +3177,21 @@ class Endpoint:
                         break
 
             # Wait between requests while remaining responsive to cancel.
+            # No unnecessary wait after the final accepted response.
+            if duration > 0:
+                remaining = duration - (time.monotonic() - start_time)
+
+                if remaining <= 0:
+                    continue
+
+                wait_interval = min(max(0.0, interval), remaining)
+            else:
+                wait_interval = max(0.0, interval)
+
             try:
                 await asyncio.wait_for(
                     self.client.cancel_event.wait(),
-                    timeout=interval,
+                    timeout=wait_interval,
                 )
 
                 raise APIRequestCancelled(
