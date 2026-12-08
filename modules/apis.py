@@ -474,7 +474,8 @@ class APIClient:
         if not self.enabled:
             return
         # Create and retain reusable session per API
-        self.session = aiohttp.ClientSession()
+        if not self.session or self.session.closed:
+            self.session = aiohttp.ClientSession()
         if self.ws_config:
             await self.connect_websocket()
         await self._fetch_openapi_schema()

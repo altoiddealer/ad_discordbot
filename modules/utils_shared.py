@@ -411,5 +411,4 @@ async def get_api():
     if _api is None:
         from modules.apis import API
         _api = API()
-        await _api.init()
     return _api

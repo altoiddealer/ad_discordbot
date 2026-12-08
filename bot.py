@@ -275,6 +275,7 @@ async def on_ready():
             client.is_first_on_ready = False # type: ignore
 
             # Setup API clients
+            await api.init()
             await api.setup_all_clients()
 
             # womp womp
