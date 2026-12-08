@@ -1,0 +1,14 @@
+- Place 'empty-image.png' into your ComfyUI/input folder.  This is a black image.
+
+- Make sure to have ComfyUI-Easy-Use node pack installed (Very popular node pack) - for its "Pass or None" node. (https://github.com/yolain/Comfyui-Easy-Use)
+
+- Ensure to map the images in your payloads (Load Image nodes should be dynamic value, with 'empty-image.png' as the default value).
+
+
+The example workflows use this behavior to check for optional image inputs:
+
+	- Converts the image to a mask (native ComfyUI node)
+
+	- Checks if the mask is empty (native ComfyUI node)
+
+	- If/Else Switch will passthrough either `None` (was default black image), or the image (was provided), along with Boolean to drive other workflow behaviors.

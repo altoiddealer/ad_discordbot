@@ -1,42 +1,306 @@
   {
     "__overrides__": {
-        "rembg_image": "example.png",
-        "threshold": 0.5
+        "rembg_image": "empty-image.png",
+        "prompt": "Generate a detailed grayscale alpha matte. Map the opaque foreground to white and the background to black. Produce soft, anti-aliased grayscale gradients at the edges of the subject to represent fine details and transparency.",
+        "rembg_model": "rmbg3_int8_convrot.safetensors",
+        "clip": "qwen3vl_4b_int8_convrot.safetensors",
+        "vae": "flux2-vae.safetensors"
   },
-
-  "1": {
+  "1050": {
+    "inputs": {
+      "image": [
+        "1091",
+        0
+      ]
+    },
+    "class_type": "GetImageSize+",
+    "_meta": {
+      "title": "🔧 Get Image Size",
+      "cnr_id": "comfyui_essentials",
+      "ver": "1.1.0"
+    }
+  },
+  "1261": {
+    "inputs": {
+      "mask": [
+        "1220",
+        0
+      ]
+    },
+    "class_type": "MaskPreview+",
+    "_meta": {
+      "title": "🔧 Mask Preview",
+      "cnr_id": "comfyui_essentials",
+      "ver": "9d9f4bedfc9f0321c19faf71855e228c93bd0dc9"
+    }
+  },
+  "1091": {
     "inputs": {
       "image": "{rembg_image}"
     },
     "class_type": "LoadImage",
     "_meta": {
-      "title": "Load Image"
+      "title": "Load Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.23.0"
     }
   },
-  "14": {
+  "1206": {
+    "inputs": {
+      "seed": 424323,
+      "steps": 4,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "1263",
+        0
+      ],
+      "positive": [
+        "1265",
+        0
+      ],
+      "negative": [
+        "1265",
+        1
+      ],
+      "latent_image": [
+        "1265",
+        2
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.1"
+    }
+  },
+  "1207": {
+    "inputs": {
+      "samples": [
+        "1206",
+        0
+      ],
+      "vae": [
+        "1264",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.1"
+    }
+  },
+  "1212": {
+    "inputs": {
+      "image": [
+        "1091",
+        0
+      ],
+      "alpha": [
+        "1213",
+        0
+      ]
+    },
+    "class_type": "JoinImageWithAlpha",
+    "_meta": {
+      "title": "Join Image with Alpha",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.1"
+    }
+  },
+  "1213": {
+    "inputs": {
+      "mask": [
+        "1242",
+        0
+      ]
+    },
+    "class_type": "InvertMask",
+    "_meta": {
+      "title": "Invert Mask",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.1"
+    }
+  },
+  "1220": {
+    "inputs": {
+      "channel": "red",
+      "image": [
+        "1207",
+        0
+      ]
+    },
+    "class_type": "ImageToMask",
+    "_meta": {
+      "title": "Convert Image to Mask",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.1"
+    }
+  },
+  "1232": {
+    "inputs": {
+      "expression": "min(a * b / 1048576, 4.0)",
+      "values.a": [
+        "1050",
+        0
+      ],
+      "values.b": [
+        "1050",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Math Expression - Cap to 4MP",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.1"
+    }
+  },
+  "1233": {
+    "inputs": {
+      "upscale_method": "lanczos",
+      "megapixels": [
+        "1232",
+        0
+      ],
+      "resolution_steps": 16,
+      "image": [
+        "1091",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Scale Image to Total Pixels",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.1"
+    }
+  },
+  "1234": {
+    "inputs": {
+      "image": [
+        "1233",
+        0
+      ]
+    },
+    "class_type": "GetImageSize+",
+    "_meta": {
+      "title": "🔧 Get Image Size",
+      "cnr_id": "comfyui_essentials",
+      "ver": "1.1.0"
+    }
+  },
+  "1242": {
+    "inputs": {
+      "resize_type": "scale dimensions",
+      "resize_type.width": [
+        "1050",
+        0
+      ],
+      "resize_type.height": [
+        "1050",
+        1
+      ],
+      "resize_type.crop": "center",
+      "scale_method": "lanczos",
+      "input": [
+        "1220",
+        0
+      ]
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "Resize Image/Mask",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "1067": {
     "inputs": {
       "images": [
-        "19",
+        "1212",
         0
       ]
     },
     "class_type": "PreviewImage",
     "_meta": {
-      "title": "Preview Image"
+      "title": "Preview Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
     }
   },
-  "19": {
+  "1262": {
     "inputs": {
-      "threshold": "{threshold}",
-      "torchscript_jit": "default",
-      "image": [
-        "1",
+      "clip_name": "{clip}",
+      "type": "fibo2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.1"
+    }
+  },
+  "1263": {
+    "inputs": {
+      "unet_name": "{rembg_model}",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.1"
+    }
+  },
+  "1264": {
+    "inputs": {
+      "vae_name": "{vae}"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.1"
+    }
+  },
+  "1265": {
+    "inputs": {
+      "prompt": "{prompt}",
+      "negative_prompt": "",
+      "width": [
+        "1234",
+        0
+      ],
+      "height": [
+        "1234",
+        1
+      ],
+      "batch_size": 1,
+      "clip": [
+        "1262",
+        0
+      ],
+      "images.image_1": [
+        "1233",
+        0
+      ],
+      "vae": [
+        "1264",
         0
       ]
     },
-    "class_type": "InspyrenetRembgAdvanced",
+    "class_type": "TextEncodeFibo2",
     "_meta": {
-      "title": "Inspyrenet Rembg Advanced"
+      "title": "TextEncodeFibo2",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
     }
   }
 }

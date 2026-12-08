@@ -1,0 +1,182 @@
+  {
+    "__overrides__": {
+        "image": "empty-image.png",
+        "subject": "character",
+        "threshold": 0.4,
+        "checkpoint": "sam3.1_multiplex_fp16.safetensors"
+  },
+  "7": {
+    "inputs": {
+      "image": "{image}"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "1": {
+    "inputs": {
+      "ckpt_name": "{checkpoint}"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "Load Checkpoint",
+      "cnr_id": "comfy-core",
+      "ver": "0.34.0"
+    }
+  },
+  "3": {
+    "inputs": {
+      "text": "{subject}",
+      "clip": [
+        "1",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.34.0"
+    }
+  },
+  "4": {
+    "inputs": {
+      "threshold": "{threshold}",
+      "refine_iterations": 2,
+      "individual_masks": false,
+      "model": [
+        "1",
+        0
+      ],
+      "image": [
+        "7",
+        0
+      ],
+      "conditioning": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "SAM3_Detect",
+    "_meta": {
+      "title": "SAM3 Detect",
+      "cnr_id": "comfy-core",
+      "ver": "0.34.0"
+    }
+  },
+  "5": {
+    "inputs": {
+      "erode_dilate": 0,
+      "fill_holes": 0,
+      "remove_isolated_pixels": 0,
+      "smooth": 0,
+      "blur": 0,
+      "mask": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "MaskFix+",
+    "_meta": {
+      "title": "🔧 Mask Fix",
+      "cnr_id": "comfyui_essentials",
+      "ver": "1.1.0"
+    }
+  },
+  "7839": {
+    "inputs": {
+      "width": [
+        "7842",
+        0
+      ],
+      "height": [
+        "7842",
+        1
+      ],
+      "batch_size": 1,
+      "color": 0
+    },
+    "class_type": "EmptyImage",
+    "_meta": {
+      "title": "Empty Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7840": {
+    "inputs": {
+      "width": [
+        "7842",
+        0
+      ],
+      "height": [
+        "7842",
+        1
+      ],
+      "batch_size": 1,
+      "color": 16777215
+    },
+    "class_type": "EmptyImage",
+    "_meta": {
+      "title": "Empty Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.34.0"
+    }
+  },
+  "7841": {
+    "inputs": {
+      "x": 0,
+      "y": 0,
+      "resize_source": false,
+      "destination": [
+        "7839",
+        0
+      ],
+      "source": [
+        "7840",
+        0
+      ],
+      "mask": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "ImageCompositeMasked",
+    "_meta": {
+      "title": "Image Composite Masked",
+      "cnr_id": "comfy-core",
+      "ver": "0.34.0"
+    }
+  },
+  "7842": {
+    "inputs": {
+      "image": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Get Image Size",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7843": {
+    "inputs": {
+      "images": [
+        "7841",
+        0
+      ]
+    },
+    "class_type": "PreviewImage",
+    "_meta": {
+      "title": "Preview Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  }
+}

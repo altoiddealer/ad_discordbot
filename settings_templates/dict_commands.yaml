@@ -22,9 +22,9 @@ context_commands_examples:
 
 # These examples have no effect unless moved up into 'slash_commands'
 slash_commands_examples:
-  # Command to remove background from an image
+  # ComfyUI workflow to remove background
   - command_name: remove_bg
-    description: Remove the background from an image, with optional threshold value
+    description: Remove the background from an image
     allow_dm: true # optional - defaults to 'false' if not included. Allows the cmd to be used via DM.
     options:
       - name: rembg_image
@@ -34,14 +34,7 @@ slash_commands_examples:
         steps:
           - save:
               file_path: comfy-input # This should be a symlink from comfyUI input directory, to your output directory.
-              timestamp: false       # Override default timestamp (which could make duplicate inputs in the input dir)
             returns: file_name       # Extract filename from save result dict
-      - name: threshold
-        description: Adjusts the strength of the edge detection
-        type: string
-        required: false
-        choices: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
-    # All selection data will be initialzed into context (can be used to resolve payload fields, etc)
     steps:
       - load_data_file: comfy_workflows/comfy_remove_bg.json
       - call_comfy:
@@ -49,52 +42,101 @@ slash_commands_examples:
           message: Removing background from image
           file_path: comfy
 
-  ### Image Edit using Flux2 Klein 9B
-  - command_name: klein_edit
-    description: Edit an image using Flux 2 Klein 9B
+  ### Image Edit using Flux2 or Flux3 Klein
+  - command_name: image_edit
+    description: Create or edit an image using Flux 2 Klein or Flux 3 Klein
     options:
-      - name: image
-        description: The image to edit
-        type: attachment
-        required: true
-        steps:
-          - save:
-              file_path: comfy-input # symlink from comfyUI input directory, to your output directory.
-            returns: file_name # Extract filename from save result dict
       - name: prompt
-        description: Describe what changes you want made to the image
+        description: Describe the target image, or image edits
         type: string
         required: true
-      - name: ref_image
-        description: Optional reference image for the model to factor to final image result
+      - name: model
+        description: F2K is faster. F3K is newer. Both GOOD.
+        type: string
+        default: flux2-klein
+        required: false
+        choices: ["flux2-klein", "flux3-klein"]
+      - name: aspect_ratio
+        description: Set the output aspect ratio (text-to-image only). 
+        type: string
+        required: false
+        choices:
+          - 16:9 (Widescreen)
+          - 9:16 (Portrait Widescreen)
+          - 3:2 (Photo)
+          - 2:3 (Portrait Photo)
+          - 4:3 (Standard)
+          - 3:4 (Portrait Standard)
+          - 1:1 (Square)
+      - name: megapixels
+        description: Set output target size (text-to-image only)
+        type: float
+        required: false
+        choices: [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0]
+      - name: image0
+        description: Primary edit or reference image
         type: attachment
         required: false
         steps:
-          - save:
-              file_path: comfy-input
-            returns: file_name
-      - name: resolution
-        description: Set the output resolution
-        type: int
+          - preset: Save Input File for ComfyUI
+      - name: image1
+        description: Reference image
+        type: attachment
         required: false
-        choices: [768, 1024, 1280, 1536, 2048]
-    # /klein_edit postprocessing steps
+        steps:
+          - preset: Save Input File for ComfyUI
+      - name: image2
+        description: Reference image
+        type: attachment
+        required: false
+        steps:
+          - preset: Save Input File for ComfyUI
     steps:
-      - load_data_file: comfy_workflows/klein_image_edit_9b.json
-        save_as: klein_payload
-      - if:
-          value1: ref_image
-          operator: notexists
-          steps:
-            - comfy_delete_nodes:
-                input_data: "{klein_payload}"
-                delete_nodes: 81  # Delete Load Image2 node
-                delete_until: 101 # deletes/reroutes connections until reaching CFG Guider node
       - load_llmmodel: 'None'
+      - load_data_file: comfy_workflows/comfy_flux-2-3-klein.json
       - call_comfy:
           client: ComfyUI
           message: Editing your image
           file_path: comfy/klein_edit # saves result to 'output/comfy/klein_edit/'
+        save_as: result
+      - offload: true # Remove task early / immediately releases a position in the task processing queue
+      - send_content: "**Prompt**: {prompt}"
+      - return: result
+
+  ### Command to use F3K upsampler to enhance user prompts (https://huggingface.co/black-forest-labs/flux-3-image-klein-pup)
+  - command_name: prompt_enhance_image_edit
+    description: Get LLM enhanced prompt tailored for image editing models
+    options:
+      - name: prompt
+        description: Describe the target image, or image edits
+        type: string
+        required: true
+      - name: image0
+        description: Primary edit or reference image
+        type: attachment
+        required: false
+        steps:
+          - preset: Save Input File for ComfyUI
+      - name: image1
+        description: Reference image
+        type: attachment
+        required: false
+        steps:
+          - preset: Save Input File for ComfyUI
+      - name: image2
+        description: Reference image
+        type: attachment
+        required: false
+        steps:
+          - preset: Save Input File for ComfyUI
+    steps:
+      - load_llmmodel: 'None'
+      - load_data_file: comfy_workflows/comfy_utils_image-edit_prompt-enhance.json
+      - call_comfy:
+          client: ComfyUI
+          outputs: [text]
+          message: Enhancing your Prompt using LLM
+          return_type: value
         save_as: result
       - offload: true # Remove task early / immediately releases a position in the task processing queue
       - send_content: "**Prompt**: {prompt}"

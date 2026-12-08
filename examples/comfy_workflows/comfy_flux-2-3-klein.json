@@ -1,0 +1,1053 @@
+  {
+    "__overrides__": {
+        "prompt": "Enhance this image",
+        "aspect_ratio": "1:1 (Square)",
+        "megapixels": 1.0,
+        "model": "flux2-klein",
+        "image0": "empty-image.png",
+        "image1": "empty-image.png",
+        "image2": "empty-image.png",
+        "img0_mask": "empty-image.png",
+        "f2k_unet": "Klein 9B\\flux-2-klein-9b-int8-convrot.safetensors",
+        "f2k_clip": "qwen_3_8b_fp8mixed.safetensors",
+        "f3k_unet": "flux3_image_klein_sd_int8_convrot.safetensors",
+        "f3k_clip": "qwen3vl_4b_int8_convrot.safetensors",
+        "vae": "flux2-vae.safetensors"
+  },
+  "76": {
+    "inputs": {
+      "image": "{image0}"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image 0",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "1432": {
+    "inputs": {
+      "image": "{image1}"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image 1",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "1459": {
+    "inputs": {
+      "image": "{image2}"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image 2",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "7937": {
+    "inputs": {
+      "image": "{img0_mask}"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Mask Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "671": {
+    "inputs": {
+      "samples": [
+        "7889",
+        0
+      ],
+      "vae": [
+        "1772:106",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "916": {
+    "inputs": {
+      "downscale_algorithm": "bilinear",
+      "upscale_algorithm": "bicubic",
+      "preresize": false,
+      "preresize_mode": "ensure minimum resolution",
+      "preresize_min_width": 1024,
+      "preresize_min_height": 1024,
+      "preresize_max_width": 16384,
+      "preresize_max_height": 16384,
+      "mask_fill_holes": true,
+      "mask_expand_pixels": 1,
+      "mask_invert": false,
+      "mask_blend_pixels": 12,
+      "mask_hipass_filter": 0.1,
+      "extend_for_outpainting": false,
+      "extend_up_factor": 1,
+      "extend_down_factor": 1,
+      "extend_left_factor": 1,
+      "extend_right_factor": 1,
+      "context_from_mask_extend_factor": 1.2,
+      "output_resize_to_target_size": true,
+      "output_target_width": 1024,
+      "output_target_height": 1024,
+      "output_padding": "64",
+      "device_mode": "gpu (much faster)",
+      "image": [
+        "8032:7991",
+        0
+      ],
+      "mask": [
+        "7936",
+        0
+      ]
+    },
+    "class_type": "InpaintCropImproved",
+    "_meta": {
+      "title": "✂️ Inpaint Crop",
+      "cnr_id": "comfyui-inpaint-cropandstitch",
+      "ver": "c2c2a410ffba1157c7809d425f0f3fe9bedef96b"
+    }
+  },
+  "917": {
+    "inputs": {
+      "stitcher": [
+        "7947",
+        0
+      ],
+      "inpainted_image": [
+        "671",
+        0
+      ]
+    },
+    "class_type": "InpaintStitchImproved",
+    "_meta": {
+      "title": "✂️ Inpaint Stitch",
+      "cnr_id": "comfyui-inpaint-cropandstitch",
+      "ver": "c2c2a410ffba1157c7809d425f0f3fe9bedef96b"
+    }
+  },
+  "1691": {
+    "inputs": {
+      "resize_type": "scale by multiplier",
+      "resize_type.multiplier": 1,
+      "resize_type.multiple_of": [
+        "7872",
+        0
+      ],
+      "resize_type.crop": "center",
+      "scale_method": "area",
+      "condition": "always",
+      "image": [
+        "1432",
+        0
+      ]
+    },
+    "class_type": "ResizeImageMaskAlt",
+    "_meta": {
+      "title": "Resize Image/Mask Alt ◯",
+      "aux_id": "altoiddealer/comfyui_essential-er",
+      "ver": "154ac820405b29d8b3ad4deeb913fea744bb26ae"
+    }
+  },
+  "7756": {
+    "inputs": {
+      "resize_type": "scale by multiplier",
+      "resize_type.multiplier": 1,
+      "resize_type.multiple_of": [
+        "7872",
+        0
+      ],
+      "resize_type.crop": "center",
+      "scale_method": "area",
+      "condition": "always",
+      "image": [
+        "76",
+        0
+      ]
+    },
+    "class_type": "ResizeImageMaskAlt",
+    "_meta": {
+      "title": "Resize Image/Mask Alt ◯",
+      "aux_id": "altoiddealer/comfyui_essential-er",
+      "ver": "cbbc455f09f96dd13c70d6a67e02c725c842440c"
+    }
+  },
+  "7805": {
+    "inputs": {
+      "PowerLoraLoaderHeaderWidget": {
+        "type": "PowerLoraLoaderHeaderWidget"
+      },
+      "➕ Add Lora": "",
+      "model": [
+        "1772:1776",
+        0
+      ]
+    },
+    "class_type": "Power Lora Loader (rgthree)",
+    "_meta": {
+      "title": "Power Lora Loader (rgthree)",
+      "cnr_id": "rgthree-comfy",
+      "ver": "2c5342a8cb0eaecaabf61435a5f37dd594c510ba"
+    }
+  },
+  "7807": {
+    "inputs": {
+      "images": [
+        "7946",
+        0
+      ]
+    },
+    "class_type": "PreviewImage",
+    "_meta": {
+      "title": "Preview Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7839": {
+    "inputs": {
+      "text": "{prompt}",
+      "clip": [
+        "1772:1777",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Positive Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "7844": {
+    "inputs": {
+      "resolution": "keep resolution",
+      "positive": [
+        "7839",
+        0
+      ],
+      "negative": [
+        "7845",
+        0
+      ],
+      "vae": [
+        "1772:106",
+        0
+      ],
+      "images.image0": [
+        "7865",
+        0
+      ],
+      "images.image1": [
+        "8038:8036",
+        0
+      ],
+      "images.image2": [
+        "8043:8041",
+        0
+      ]
+    },
+    "class_type": "ReferenceMultiLatent",
+    "_meta": {
+      "title": "Set Reference Multi Latent",
+      "cnr_id": "comfy-core",
+      "ver": "0.40.0"
+    }
+  },
+  "7845": {
+    "inputs": {
+      "conditioning": [
+        "7839",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Conditioning Zero Out",
+      "cnr_id": "comfy-core",
+      "ver": "0.40.0"
+    }
+  },
+  "7857": {
+    "inputs": {
+      "switch": [
+        "8048:8044",
+        0
+      ],
+      "on_false": [
+        "7864",
+        0
+      ],
+      "on_true": [
+        "8032:7991",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7859": {
+    "inputs": {
+      "resize_type": "scale by multiplier",
+      "resize_type.multiplier": 1,
+      "resize_type.multiple_of": [
+        "7872",
+        0
+      ],
+      "resize_type.crop": "center",
+      "scale_method": "area",
+      "condition": "always",
+      "image": [
+        "1459",
+        0
+      ]
+    },
+    "class_type": "ResizeImageMaskAlt",
+    "_meta": {
+      "title": "Resize Image/Mask Alt ◯",
+      "aux_id": "altoiddealer/comfyui_essential-er",
+      "ver": "154ac820405b29d8b3ad4deeb913fea744bb26ae"
+    }
+  },
+  "7864": {
+    "inputs": {
+      "anything": [
+        "916",
+        1
+      ]
+    },
+    "class_type": "easy PassOrNone",
+    "_meta": {
+      "title": "Pass or None",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "7865": {
+    "inputs": {
+      "anything": [
+        "7857",
+        0
+      ]
+    },
+    "class_type": "easy PassOrNone",
+    "_meta": {
+      "title": "Pass or None Image 0",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "7872": {
+    "inputs": {
+      "value": 16
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Multiple Of",
+      "cnr_id": "comfy-core",
+      "ver": "0.11.1"
+    }
+  },
+  "7878": {
+    "inputs": {
+      "image": [
+        "7865",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Get Image Size",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "7886": {
+    "inputs": {
+      "steps": [
+        "1772:7600",
+        0
+      ],
+      "width": [
+        "7894",
+        0
+      ],
+      "height": [
+        "7893",
+        0
+      ]
+    },
+    "class_type": "Flux2Scheduler",
+    "_meta": {
+      "title": "Flux2Scheduler",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "7887": {
+    "inputs": {
+      "noise_seed": 1234
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "RandomNoise",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "7888": {
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSamplerSelect",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "7889": {
+    "inputs": {
+      "noise": [
+        "7887",
+        0
+      ],
+      "guider": [
+        "7890",
+        0
+      ],
+      "sampler": [
+        "7888",
+        0
+      ],
+      "sigmas": [
+        "7886",
+        0
+      ],
+      "latent_image": [
+        "7891",
+        0
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "7890": {
+    "inputs": {
+      "cfg": 1,
+      "model": [
+        "7805",
+        0
+      ],
+      "positive": [
+        "7844",
+        0
+      ],
+      "negative": [
+        "7844",
+        1
+      ]
+    },
+    "class_type": "CFGGuider",
+    "_meta": {
+      "title": "CFG Guider",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "7891": {
+    "inputs": {
+      "width": [
+        "7894",
+        0
+      ],
+      "height": [
+        "7893",
+        0
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptyFlux2LatentImage",
+    "_meta": {
+      "title": "Empty Flux 2 Latent",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "7892": {
+    "inputs": {
+      "aspect_ratio": "{aspect_ratio}",
+      "megapixels": "{megapixels}",
+      "multiple": [
+        "7872",
+        0
+      ]
+    },
+    "class_type": "ResolutionSelector",
+    "_meta": {
+      "title": "Resolution Selector",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7893": {
+    "inputs": {
+      "switch": [
+        "7865",
+        1
+      ],
+      "on_false": [
+        "7878",
+        1
+      ],
+      "on_true": [
+        "7892",
+        1
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7894": {
+    "inputs": {
+      "switch": [
+        "7865",
+        1
+      ],
+      "on_false": [
+        "7878",
+        0
+      ],
+      "on_true": [
+        "7892",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7936": {
+    "inputs": {
+      "channel": "red",
+      "image": [
+        "8048:8046",
+        0
+      ]
+    },
+    "class_type": "ImageToMask",
+    "_meta": {
+      "title": "Convert Image to Mask",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7946": {
+    "inputs": {
+      "switch": [
+        "8048:8044",
+        0
+      ],
+      "on_false": [
+        "917",
+        0
+      ],
+      "on_true": [
+        "671",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7947": {
+    "inputs": {
+      "anything": [
+        "916",
+        0
+      ]
+    },
+    "class_type": "easy PassOrNone",
+    "_meta": {
+      "title": "Pass or None",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "1772:105": {
+    "inputs": {
+      "unet_name": "{f2k_unet}",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "F2K Model",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "1772:112": {
+    "inputs": {
+      "clip_name": "{f2k_clip}",
+      "type": "flux2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "F2K Clip",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "1772:106": {
+    "inputs": {
+      "vae_name": "{vae}"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "1772:1773": {
+    "inputs": {
+      "unet_name": "{f3k_unet}",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "F3K Model",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "1772:1774": {
+    "inputs": {
+      "clip_name": "{f3k_clip}",
+      "type": "flux3",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "F3K Clip",
+      "cnr_id": "comfy-core",
+      "ver": "0.40.0"
+    }
+  },
+  "1772:1776": {
+    "inputs": {
+      "index": [
+        "1772:7951",
+        0
+      ],
+      "value0": [
+        "1772:105",
+        0
+      ],
+      "value1": [
+        "1772:1773",
+        0
+      ]
+    },
+    "class_type": "easy anythingIndexSwitch",
+    "_meta": {
+      "title": "Any Index Switch",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "8730ffd14044ee9392db3b192646266576bc67df"
+    }
+  },
+  "1772:1777": {
+    "inputs": {
+      "index": [
+        "1772:7951",
+        0
+      ],
+      "value0": [
+        "1772:112",
+        0
+      ],
+      "value1": [
+        "1772:1774",
+        0
+      ]
+    },
+    "class_type": "easy anythingIndexSwitch",
+    "_meta": {
+      "title": "Any Index Switch",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "8730ffd14044ee9392db3b192646266576bc67df"
+    }
+  },
+  "1772:7598": {
+    "inputs": {
+      "value": 4
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "F2K Steps",
+      "cnr_id": "comfy-core",
+      "ver": "0.40.0"
+    }
+  },
+  "1772:7600": {
+    "inputs": {
+      "index": [
+        "1772:7951",
+        0
+      ],
+      "value0": [
+        "1772:7598",
+        0
+      ],
+      "value1": [
+        "1772:7601",
+        0
+      ]
+    },
+    "class_type": "easy anythingIndexSwitch",
+    "_meta": {
+      "title": "Any Index Switch",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "8730ffd14044ee9392db3b192646266576bc67df"
+    }
+  },
+  "1772:7601": {
+    "inputs": {
+      "value": 16
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "F3K Steps",
+      "cnr_id": "comfy-core",
+      "ver": "0.40.0"
+    }
+  },
+  "1772:7948": {
+    "inputs": {
+      "string_a": "{model}",
+      "string_b": "flux2-klein",
+      "mode": "Equal",
+      "case_sensitive": true
+    },
+    "class_type": "StringCompare",
+    "_meta": {
+      "title": "Compare Text",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "1772:7950": {
+    "inputs": {
+      "value": 0
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Int",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "1772:7951": {
+    "inputs": {
+      "switch": [
+        "1772:7948",
+        0
+      ],
+      "on_false": [
+        "1772:7952",
+        0
+      ],
+      "on_true": [
+        "1772:7950",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "1772:7952": {
+    "inputs": {
+      "value": 1
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Int",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "8048:8044": {
+    "inputs": {
+      "mask": [
+        "8048:8047",
+        0
+      ]
+    },
+    "class_type": "easy isMaskEmpty",
+    "_meta": {
+      "title": "Is Mask Empty",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "8048:8045": {
+    "inputs": {},
+    "class_type": "easy PassOrNone",
+    "_meta": {
+      "title": "Pass or None",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "8048:8046": {
+    "inputs": {
+      "switch": [
+        "8048:8044",
+        0
+      ],
+      "on_false": [
+        "7937",
+        0
+      ],
+      "on_true": [
+        "8048:8045",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "8048:8047": {
+    "inputs": {
+      "channel": "red",
+      "image": [
+        "7937",
+        0
+      ]
+    },
+    "class_type": "ImageToMask",
+    "_meta": {
+      "title": "Convert Image to Mask",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "8032:7988": {
+    "inputs": {
+      "mask": [
+        "8032:8021",
+        0
+      ]
+    },
+    "class_type": "easy isMaskEmpty",
+    "_meta": {
+      "title": "Is Mask Empty",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "8032:7990": {
+    "inputs": {},
+    "class_type": "easy PassOrNone",
+    "_meta": {
+      "title": "Pass or None",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "8032:7991": {
+    "inputs": {
+      "switch": [
+        "8032:7988",
+        0
+      ],
+      "on_false": [
+        "7756",
+        0
+      ],
+      "on_true": [
+        "8032:7990",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "8032:8021": {
+    "inputs": {
+      "channel": "red",
+      "image": [
+        "7756",
+        0
+      ]
+    },
+    "class_type": "ImageToMask",
+    "_meta": {
+      "title": "Convert Image to Mask",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "8038:8034": {
+    "inputs": {
+      "mask": [
+        "8038:8037",
+        0
+      ]
+    },
+    "class_type": "easy isMaskEmpty",
+    "_meta": {
+      "title": "Is Mask Empty",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "8038:8035": {
+    "inputs": {},
+    "class_type": "easy PassOrNone",
+    "_meta": {
+      "title": "Pass or None",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "8038:8036": {
+    "inputs": {
+      "switch": [
+        "8038:8034",
+        0
+      ],
+      "on_false": [
+        "1691",
+        0
+      ],
+      "on_true": [
+        "8038:8035",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "8038:8037": {
+    "inputs": {
+      "channel": "red",
+      "image": [
+        "1691",
+        0
+      ]
+    },
+    "class_type": "ImageToMask",
+    "_meta": {
+      "title": "Convert Image to Mask",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "8043:8039": {
+    "inputs": {
+      "mask": [
+        "8043:8042",
+        0
+      ]
+    },
+    "class_type": "easy isMaskEmpty",
+    "_meta": {
+      "title": "Is Mask Empty",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "8043:8040": {
+    "inputs": {},
+    "class_type": "easy PassOrNone",
+    "_meta": {
+      "title": "Pass or None",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "8043:8041": {
+    "inputs": {
+      "switch": [
+        "8043:8039",
+        0
+      ],
+      "on_false": [
+        "7859",
+        0
+      ],
+      "on_true": [
+        "8043:8040",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "8043:8042": {
+    "inputs": {
+      "channel": "red",
+      "image": [
+        "7859",
+        0
+      ]
+    },
+    "class_type": "ImageToMask",
+    "_meta": {
+      "title": "Convert Image to Mask",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  }
+}

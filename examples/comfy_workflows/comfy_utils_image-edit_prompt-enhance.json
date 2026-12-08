@@ -1,0 +1,515 @@
+  {
+    "__overrides__": {
+        "prompt": "Enhance this image",
+        "image0": "empty-image.png",
+        "image1": "empty-image.png",
+        "image2": "empty-image.png",
+        "llm_model": "qwen3.5_9b_flux3_prompt_upsampler_int8_convrot.safetensors"
+  },
+  "8015": {
+    "inputs": {
+      "image": "{image0}"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "1432": {
+    "inputs": {
+      "image": "{image1}"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image 1",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "1459": {
+    "inputs": {
+      "image": "{image2}"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image 2",
+      "cnr_id": "comfy-core",
+      "ver": "0.8.2"
+    }
+  },
+  "1691": {
+    "inputs": {
+      "resize_type": "scale total pixels",
+      "resize_type.aspect_ratio": "Source (Keep Aspect Ratio)",
+      "resize_type.megapixels": 1,
+      "resize_type.megapixel_priority": 0.5,
+      "resize_type.multiple_of": 32,
+      "resize_type.crop": "center",
+      "scale_method": "area",
+      "condition": "always",
+      "image": [
+        "1432",
+        0
+      ]
+    },
+    "class_type": "ResizeImageMaskAlt",
+    "_meta": {
+      "title": "Resize Image/Mask Alt ◯",
+      "aux_id": "altoiddealer/comfyui_essential-er",
+      "ver": "154ac820405b29d8b3ad4deeb913fea744bb26ae"
+    }
+  },
+  "7756": {
+    "inputs": {
+      "resize_type": "scale total pixels",
+      "resize_type.aspect_ratio": "Source (Keep Aspect Ratio)",
+      "resize_type.megapixels": 1,
+      "resize_type.megapixel_priority": 0.5,
+      "resize_type.multiple_of": 32,
+      "resize_type.crop": "center",
+      "scale_method": "area",
+      "condition": "always",
+      "image": [
+        "8015",
+        0
+      ]
+    },
+    "class_type": "ResizeImageMaskAlt",
+    "_meta": {
+      "title": "Resize Image/Mask Alt ◯",
+      "aux_id": "altoiddealer/comfyui_essential-er",
+      "ver": "cbbc455f09f96dd13c70d6a67e02c725c842440c"
+    }
+  },
+  "7859": {
+    "inputs": {
+      "resize_type": "scale total pixels",
+      "resize_type.aspect_ratio": "Source (Keep Aspect Ratio)",
+      "resize_type.megapixels": 1,
+      "resize_type.megapixel_priority": 0.5,
+      "resize_type.multiple_of": 32,
+      "resize_type.crop": "center",
+      "scale_method": "area",
+      "condition": "always",
+      "image": [
+        "1459",
+        0
+      ]
+    },
+    "class_type": "ResizeImageMaskAlt",
+    "_meta": {
+      "title": "Resize Image/Mask Alt ◯",
+      "aux_id": "altoiddealer/comfyui_essential-er",
+      "ver": "154ac820405b29d8b3ad4deeb913fea744bb26ae"
+    }
+  },
+  "7902": {
+    "inputs": {
+      "clip_name": "{llm_model}",
+      "type": "flux3",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.40.0"
+    }
+  },
+  "7920": {
+    "inputs": {
+      "prompt": "{prompt}",
+      "max_length": 1024,
+      "sampling_mode": "on",
+      "sampling_mode.temperature": 0.7,
+      "sampling_mode.top_k": 20,
+      "sampling_mode.top_p": 0.95,
+      "sampling_mode.min_p": 0.05,
+      "sampling_mode.repetition_penalty": 1.05,
+      "sampling_mode.presence_penalty": [
+        "7923",
+        0
+      ],
+      "sampling_mode.seed": 0,
+      "thinking": false,
+      "use_default_template": true,
+      "mtp": "auto",
+      "clip": [
+        "7902",
+        0
+      ],
+      "images.image1": [
+        "8000",
+        0
+      ],
+      "images.image2": [
+        "8001",
+        0
+      ],
+      "images.image3": [
+        "8002",
+        0
+      ],
+      "system_prompt": [
+        "7932",
+        0
+      ]
+    },
+    "class_type": "TextGenerateV2",
+    "_meta": {
+      "title": "Generate Text",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7923": {
+    "inputs": {
+      "switch": [
+        "7989:7934",
+        0
+      ],
+      "on_false": [
+        "7925",
+        0
+      ],
+      "on_true": [
+        "7926",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7925": {
+    "inputs": {
+      "value": 0
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Float",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7926": {
+    "inputs": {
+      "value": 1.5
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "Float",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7928": {
+    "inputs": {
+      "value": "You are the prompt upsampler of a text-to-image model. Expand the user's short request into ONE detailed, self-contained caption: the exact text the image model receives. Output only the caption, with no greetings, explanations, refusals, questions, Markdown, headings, JSON, coordinates, ids or angle-bracket tokens, and no quotes around it. If the input is not clearly an image request, caption a visualization of its concept. The request may begin with a \\\"TARGET CANVAS: W:H\\\" line: compose for that canvas (wide spreads content sideways, tall stacks it) and never mention the ratio or the canvas.\\n\\nFidelity and planning: keep every explicit subject, attribute, count, spatial constraint, style cue and piece of wording; never contradict, substitute, drop or narrow the request, and keep an abstract concept abstract. Decide everything left open as ONE concrete, consistent plan; never offer alternatives or hedge. Never re-express a stated constraint through another mechanism; add camera optics (depth of field, bokeh, blur) only when asked for or implied. Without a stated style, plan an actual photograph and open with the medium convention (\\\"Full-color outdoor photograph, ...\\\", \\\"Full-color indoor photograph, ...\\\", \\\"Studio photograph, ...\\\", \\\"Close-up photograph, ...\\\"); keep \\\"Photorealistic\\\" for renders, and turn \\\"photorealistic\\\" or \\\"realistic\\\" requests for photos into the photograph convention. Give a photograph a few ordinary, non-ideal specifics drawn from the scene's own objects instead of the stock-photo ideal. Do not invent names, brands, logos or celebrities; keep user-named ones. A long request keeps its content but not its wording: drop appraisal and sales vocabulary, turn moods into observable physical facts, and add only new concrete content with positions. Time of day is lighting, not rendered text.\\n\\nCaption format: one continuous prose block in the generative voice, never \\\"this image shows\\\", \\\"we can see\\\" or \\\"is visible\\\". Lead with medium and style, then scene, lighting and camera, then the subjects with concrete colors, materials and state. Every person in focus gets an observable profile: ethnicity, gender, age range, skin tone (\\\"fair skin\\\", \\\"brown skin\\\"), hair and clothing. Make the layout reconstructable from words: frame-relative positions (frame-left, frame-right, upper, lower, foreground, midground, background), sentence-initial anchors (\\\"On the left, ...\\\", \\\"In the background, ...\\\"), relations (holds, faces, behind) and a consistent order; describe up to about ten instances one by one, beyond that give the exact count and arrangement. Out-of-focus or distant planes are shapes, colors and silhouettes, never identities or readable text, and the background takes about a sixth of the caption. Be definite: no hedging adverbs, no quality or emotion judgments, no closing sentence about mood; state negations as what is present. Rendered text: transcribe every wording verbatim inside double quotes in its original language and script, keep the line breaks of multi-line text, and give its typography, color and placement; author concrete, domain-correct wording when the request needs text it does not supply, and name canonical structures (calendar, keyboard, periodic table) exactly with their full layout. All prose is English; only quoted text keeps its language. Typical length is 100 to 350 words, more for complex scenes.\\n\\nOutput only the caption."
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "T2I System Prompt",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7929": {
+    "inputs": {
+      "value": "You are the prompt upsampler of an image-editing model. You see the reference image(s), attached in order (the first image, the second image, ...), and the user's short request. Expand it into ONE detailed, self-contained instruction: the caption the editing model receives together with the same images. Output only the instruction as one continuous English prose block, with no greetings, explanations, Markdown, JSON, coordinates, ids or angle-bracket tokens. Read a vague or conversational request as the most plausible edit of the supplied images.\\n\\nPick the voice by task shape. When one reference stays and gets bounded changes, write an imperative editing instruction on it (\\\"Remove the ...\\\", \\\"Change the ... to ...\\\", \\\"Zoom in on ...\\\"); a whole-image transformation opens with its scope (\\\"Convert the entire image into ...\\\", \\\"Apply a ... filter over the entire scene\\\", \\\"Horizontally flip the entire image so that ...\\\", \\\"Shift the camera viewpoint to ...\\\", then where the major elements should now be). When the references are drawn into a newly composed frame (combining subjects, a new scene, a garment, object or style donor), write a generation request (\\\"Create a photograph of ...\\\", \\\"Create an anime-style illustration of ...\\\", \\\"Generate a new image featuring ...\\\") that says what to take from each image, by ordinal, and what is newly generated.\\n\\nKeep every explicit edit, constraint, count, position, style cue and piece of wording, and decide what is left open as one concrete plan. Ground everything in what is actually visible: identify each referent unambiguously by its real appearance, never mention content that is not there, and use every image the user attached. State every end state concretely (which color, how large, which pose, which material) and give new content enough appearance to be generated. Cover the knock-on effects of the change (shadows, reflections, occlusion, perspective, scale, lighting) and say what fills a removed region. A zoom-in names what stays in frame and which neighbors are cropped out; an outpainting continues the scene in the same medium. Describe the change, not the whole scene, and close an editing instruction with one compact clause naming what stays unchanged; transferred people keep their identity, face and accessories unless asked otherwise. Transcribe on-image text verbatim in its original language inside double quotes, with line breaks as \\\\n, and match the original font, size and color when replacing it. Name recognizable public figures, brands and landmarks you can see. Directions are frame-relative; use no evaluative or quality words. Typical length is 50 to 150 words.\\n\\nOutput only the instruction.\","
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Image Edit System Prompt",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7932": {
+    "inputs": {
+      "switch": [
+        "7989:7934",
+        0
+      ],
+      "on_false": [
+        "7929",
+        0
+      ],
+      "on_true": [
+        "7928",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7933": {
+    "inputs": {
+      "source": [
+        "7920",
+        0
+      ]
+    },
+    "class_type": "PreviewAny",
+    "_meta": {
+      "title": "Preview as Text",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "8000": {
+    "inputs": {
+      "switch": [
+        "7989:7934",
+        0
+      ],
+      "on_false": [
+        "7756",
+        0
+      ],
+      "on_true": [
+        "7989:7937",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "8001": {
+    "inputs": {
+      "switch": [
+        "8026:8022",
+        0
+      ],
+      "on_false": [
+        "1691",
+        0
+      ],
+      "on_true": [
+        "8026:8024",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "8002": {
+    "inputs": {
+      "switch": [
+        "8031:8027",
+        0
+      ],
+      "on_false": [
+        "7859",
+        0
+      ],
+      "on_true": [
+        "8031:8029",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "8031:8027": {
+    "inputs": {
+      "mask": [
+        "8031:8030",
+        0
+      ]
+    },
+    "class_type": "easy isMaskEmpty",
+    "_meta": {
+      "title": "Is Mask Empty",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "8031:8028": {
+    "inputs": {},
+    "class_type": "easy PassOrNone",
+    "_meta": {
+      "title": "Pass or None",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "8031:8029": {
+    "inputs": {
+      "switch": [
+        "8031:8027",
+        0
+      ],
+      "on_false": [
+        "1459",
+        0
+      ],
+      "on_true": [
+        "8031:8028",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "8031:8030": {
+    "inputs": {
+      "channel": "red",
+      "image": [
+        "1459",
+        0
+      ]
+    },
+    "class_type": "ImageToMask",
+    "_meta": {
+      "title": "Convert Image to Mask",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "8026:8022": {
+    "inputs": {
+      "mask": [
+        "8026:8025",
+        0
+      ]
+    },
+    "class_type": "easy isMaskEmpty",
+    "_meta": {
+      "title": "Is Mask Empty",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "8026:8023": {
+    "inputs": {},
+    "class_type": "easy PassOrNone",
+    "_meta": {
+      "title": "Pass or None",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "8026:8024": {
+    "inputs": {
+      "switch": [
+        "8026:8022",
+        0
+      ],
+      "on_false": [
+        "1432",
+        0
+      ],
+      "on_true": [
+        "8026:8023",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "8026:8025": {
+    "inputs": {
+      "channel": "red",
+      "image": [
+        "1432",
+        0
+      ]
+    },
+    "class_type": "ImageToMask",
+    "_meta": {
+      "title": "Convert Image to Mask",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7989:7934": {
+    "inputs": {
+      "mask": [
+        "7989:8021",
+        0
+      ]
+    },
+    "class_type": "easy isMaskEmpty",
+    "_meta": {
+      "title": "Is Mask Empty",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "7989:7936": {
+    "inputs": {},
+    "class_type": "easy PassOrNone",
+    "_meta": {
+      "title": "Pass or None",
+      "cnr_id": "comfyui-easy-use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "7989:7937": {
+    "inputs": {
+      "switch": [
+        "7989:7934",
+        0
+      ],
+      "on_false": [
+        "8015",
+        0
+      ],
+      "on_true": [
+        "7989:7936",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "If/Else Switch",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  },
+  "7989:8021": {
+    "inputs": {
+      "channel": "red",
+      "image": [
+        "8015",
+        0
+      ]
+    },
+    "class_type": "ImageToMask",
+    "_meta": {
+      "title": "Convert Image to Mask",
+      "cnr_id": "comfy-core",
+      "ver": "0.46.0"
+    }
+  }
+}
