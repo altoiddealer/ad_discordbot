@@ -2455,6 +2455,17 @@ class ImgGenClient_Comfy(ImgGenClient):
 
         return results
 
+    @staticmethod
+    def _infer_output_value_type(value: Any) -> str:
+        """ Infer whether a ComfyUI output is a file descriptor or a native value. """
+        if (
+            isinstance(value, dict)
+            and isinstance(value.get('filename'), str)
+            and value['filename']
+        ):
+            return 'file'
+        return 'value'
+
     async def _execute_prompt(
         self,
         payload: dict,
@@ -2467,12 +2478,12 @@ class ImgGenClient_Comfy(ImgGenClient):
         completed_node_id: int | str | None = None,
         post_cancel_on_completion: bool | None = None,
         file_path: str = '',
-        return_type: str = 'file_path',
+        return_type: str = 'auto',
         unload_models: str | None = None,
         free_memory: str | None = None,
     ):
         if outputs is None:
-            outputs = ['images']
+            outputs = ['images', 'text', 'audio', 'video', 'animated']
 
         if output_node_ids is None:
             output_node_ids = []
@@ -2543,26 +2554,8 @@ class ImgGenClient_Comfy(ImgGenClient):
                     f"{output_node_ids if output_node_ids else 'ANY'})."
                 )
 
-            # -------------------------------------------------------------
-            # Value-based return
-            # -------------------------------------------------------------
-
-            if return_type == 'value':
-                return [
-                    item['value']
-                    for item in results
-                ]
-
-            # -------------------------------------------------------------
-            # Raw return
-            # -------------------------------------------------------------
-
             if return_type == 'raw':
                 return results
-
-            # -------------------------------------------------------------
-            # File-based returns
-            # -------------------------------------------------------------
 
             save_file_results = []
 
@@ -2570,14 +2563,25 @@ class ImgGenClient_Comfy(ImgGenClient):
                 output_type = item['output_type']
                 value = item['value']
 
-                # Value-based outputs cannot be passed through the file
-                # processing pipeline.
-                if output_type == 'text':
-                    log.error(
-                        f"[StepExecutor] ComfyUI output type 'text' was "
-                        f"requested with return_type='{return_type}'. "
-                        f"Use return_type='value' or 'raw' for "
-                        f"value-based outputs."
+                inferred_type = self._infer_output_value_type(value)
+
+                # Automatic handling of individual outputs.
+                if return_type == 'auto':
+                    if inferred_type == 'value':
+                        save_file_results.append(value)
+                        continue
+
+                # Explicit value-based outputs.
+                elif return_type == 'value':
+                    save_file_results.append(value)
+                    continue
+
+                # Explicit file-based outputs.
+                elif inferred_type != 'file':
+                    log.warning(
+                        f"[StepExecutor] Skipping non-file ComfyUI output "
+                        f"(node: {item['node_id']}, type: {output_type}) "
+                        f"with return_type='{return_type}'."
                     )
                     continue
 
@@ -2587,8 +2591,7 @@ class ImgGenClient_Comfy(ImgGenClient):
                 except Exception as e:
                     log.error(
                         f"[StepExecutor] Failed to resolve ComfyUI output "
-                        f"(node: {item['node_id']}, "
-                        f"type: {output_type}): {e}"
+                        f"(node: {item['node_id']}, type: {output_type}): {e}"
                     )
                     continue
 
@@ -2598,10 +2601,8 @@ class ImgGenClient_Comfy(ImgGenClient):
                     msg_prefix='[StepExecutor] ',
                 )
 
-                if return_type == 'file_path':
-                    save_file_results.append(
-                        save_dict['file_path']
-                    )
+                if return_type in ('file_path', 'auto'):
+                    save_file_results.append(save_dict['file_path'])
 
                 elif return_type == 'file':
                     save_file_results.append(save_dict)
