@@ -13,7 +13,7 @@
     "The values in '__overrides__' are defaults which the bot can update before injecting -> sending to the API.",
     "You are not restricted to these variables. You can define your own via the Tags system (the 'payload' tag), and in 'dict_imgmodels.yaml' (model presets).",
     "Any key values you set, will be injected into '__overrides__' and resolved into the payload.",
-    "NOTE: when using {seed} it will inject a randomized seed integer.",
+    "NOTE: when using {seed} with override 'seed: -1', it will inject a randomized seed integer.",
     "NOTE: The last items (from 'steps' down) are examples you could define and use - these are not currently set by the bot script directly."
   ],
 
@@ -23,7 +23,7 @@
     "width": 1024,
     "height": 1024,
     "ckpt_name": "sdxl\\epicrealismXL_vxviLastfameRealism.safetensors",
-    "seed": "156680208700286",
+    "seed": -1,
     "i2i_image": "example.png",
     "i2i_mask": "mask.png",
     "denoising_strength": 1.0,
