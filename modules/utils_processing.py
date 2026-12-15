@@ -13,6 +13,7 @@ from pathlib import Path
 from pydub import AudioSegment
 import io
 import mimetypes
+import random
 from typing import Any, Union, Optional, Callable
 from modules.utils_misc import extract_key, normalize_mime_type, guess_format_from_headers, guess_format_from_data, is_base64
 from modules.utils_shared import config, shared_path, get_api
@@ -180,6 +181,9 @@ def resolve_placeholders(config: Any, context: dict, log_prefix: str = '', log_s
                 value = extract_key(context, path)
             if value is not None:
                 formatted_keys.append(path.split('.')[0])
+            # Special context value handling
+            if path == "seed" and value == -1:
+                value = random.randint(10**14, 10**15 - 1)
             return value
         except ValueError:
             return None

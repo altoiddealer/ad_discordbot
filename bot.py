@@ -1096,7 +1096,8 @@ class BotVars():
     
     def update(self, ictx:Optional[CtxInteraction]=None):
         self.character = bot_settings.get_last_setting_for("last_character", ictx)
-        self.seed = random.randint(10**14, 10**15 - 1)
+        if self.seed is None or self.seed == -1:
+            self.seed = random.randint(10**14, 10**15 - 1)
         imgmodel_settings:ImgModel = get_imgmodel_settings(ictx)
         self.ckpt_name = imgmodel_settings.last_imgmodel_value
 
