@@ -2303,7 +2303,7 @@ class ImgGenClient_Comfy(ImgGenClient):
     ):
         """Validate call_comfy configuration before submitting the prompt."""
 
-        valid_return_types = {'file_path', 'file', 'value', 'raw', 'none'}
+        valid_return_types = {'auto', 'file_path', 'file', 'value', 'raw', 'none'}
         valid_memory_options = {'before', 'after', 'both'}
 
         if return_type not in valid_return_types:
